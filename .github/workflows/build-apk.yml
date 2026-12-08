@@ -1,4 +1,4 @@
-name: Build WiFi Repeater Diagnostic APK
+name: Build WiFi Repeater Local Hotspot Test APK
 on:
   workflow_dispatch:
   push:
@@ -17,8 +17,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: WiFiRepeater-Diagnostic-debug
+          name: WiFiRepeater-LocalHotspot-Test
           path: app/build/outputs/apk/debug/app-debug.apk

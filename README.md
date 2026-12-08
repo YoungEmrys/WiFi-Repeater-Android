@@ -1,18 +1,26 @@
-# WiFi Repeater — Diagnostic build 0.1
+# WiFi Repeater — LocalOnlyHotspot Test v0.2
 
-This is the first diagnostic stage, not yet a working repeater. It checks Android's public STA+AP concurrency capability query and reports the active network and app-visible interfaces.
+This diagnostic requests Android `WifiManager.startLocalOnlyHotspot()` while the phone is connected to upstream Wi-Fi.
 
-## Build
-The GitHub Actions workflow builds a debug APK on push to `main` or manually from the Actions tab. Download the artifact named `WiFiRepeater-Diagnostic-debug`.
+**This is not an internet repeater yet.** LocalOnlyHotspot creates a local network and does not forward upstream internet.
 
-## Test on the Samsung SM-A705FN
+## Test on Samsung SM-A705FN
 1. Install the APK.
-2. Keep mobile data OFF.
-3. Connect the phone to the Wi-Fi network you want to extend.
-4. Open the app and tap **Run diagnostics**.
-5. Copy the full report and send it back.
+2. Turn mobile data OFF in Quick Settings.
+3. Connect to the Wi-Fi router you want to extend.
+4. Confirm the phone is connected before opening the app.
+5. Open the app and grant Location permission.
+6. Tap **Request test hotspot**.
+7. Wait for `HOTSPOT STARTED`.
+8. Check whether the upstream Wi-Fi remains connected.
+9. If the hotspot starts, try connecting a second phone using the displayed SSID/password.
+10. Tap **Refresh network status**, then copy the full status and log.
+11. Tap **Stop test hotspot** when finished.
 
-The app does not enable hotspot, change network settings, use mobile data, or route traffic. No root is required.
+## Interpretation
+- Hotspot starts and active network remains Wi-Fi: promising STA+AP behavior through this API.
+- `ERROR_INCOMPATIBLE_MODE`: Android/vendor Wi-Fi stack rejected the combination.
+- Hotspot starts but upstream Wi-Fi disconnects: this API path does not achieve the required concurrency on this firmware.
+- A client joining proves only local hotspot operation, not internet forwarding.
 
-## Important
-`isStaApConcurrencySupported()` is a public Android API available from API 30. A reported positive capability is encouraging but is not proof that the vendor's hotspot/tethering implementation supports the desired repeater behavior. A negative result is also not absolute proof that no vendor-specific route exists.
+The app does not configure NAT, VPN, routing, or mobile data.
